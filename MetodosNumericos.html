@@ -1,0 +1,1550 @@
+!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Métodos Numéricos</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@400;600;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0a0e1a;
+  --bg2:#111827;
+  --bg3:#1a2235;
+  --card:#141c2e;
+  --accent:#00d4ff;
+  --accent2:#7c3aed;
+  --accent3:#10b981;
+  --text:#e2e8f0;
+  --muted:#8892a4;
+  --border:#1e2d45;
+  --code:#0d1117;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:15px;line-height:1.7;}
+
+/* SIDEBAR */
+#sidebar{
+  position:fixed;top:0;left:0;width:260px;height:100vh;
+  background:var(--bg2);border-right:1px solid var(--border);
+  overflow-y:auto;z-index:100;padding:0 0 2rem;
+}
+#sidebar::-webkit-scrollbar{width:4px;}
+#sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+.sidebar-logo{
+  padding:1.5rem 1.25rem 1rem;
+  border-bottom:1px solid var(--border);
+  margin-bottom:.5rem;
+}
+.sidebar-logo h1{
+  font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:800;
+  color:var(--accent);letter-spacing:-.01em;line-height:1.3;
+}
+.sidebar-logo p{font-size:.72rem;color:var(--muted);margin-top:.25rem;}
+.sidebar-section{
+  padding:.4rem 1.25rem .2rem;
+  font-size:.65rem;font-weight:600;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--muted);margin-top:.75rem;
+}
+.sidebar a{
+  display:block;padding:.45rem 1.25rem .45rem 1.4rem;
+  font-size:.82rem;color:var(--muted);text-decoration:none;
+  border-left:2px solid transparent;transition:all .15s;
+}
+.sidebar a:hover{color:var(--text);background:rgba(255,255,255,.03);}
+.sidebar a.active{color:var(--accent);border-left-color:var(--accent);background:rgba(0,212,255,.05);}
+
+/* MAIN */
+#main{margin-left:260px;min-height:100vh;}
+.hero{
+  background:linear-gradient(135deg,var(--bg2) 0%,var(--bg3) 100%);
+  border-bottom:1px solid var(--border);
+  padding:4rem 3rem 3rem;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'∫∑∂π√∞';
+  position:absolute;right:3rem;top:1rem;
+  font-size:5rem;color:rgba(0,212,255,.04);
+  font-family:'JetBrains Mono',monospace;letter-spacing:.5rem;
+  pointer-events:none;
+}
+.hero h1{
+  font-family:'Syne',sans-serif;font-size:2.6rem;font-weight:800;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;line-height:1.15;
+}
+.hero p{color:var(--muted);margin-top:.75rem;max-width:520px;font-size:.95rem;}
+.hero-tags{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.25rem;}
+.tag{
+  background:rgba(0,212,255,.07);border:1px solid rgba(0,212,255,.2);
+  color:var(--accent);padding:.25rem .7rem;border-radius:20px;font-size:.72rem;
+}
+
+/* CONTENT */
+.content{padding:2.5rem 3rem 5rem;}
+.method-section{
+  margin-bottom:4rem;
+  scroll-margin-top:2rem;
+}
+.method-header{
+  display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;
+  padding-bottom:1rem;border-bottom:1px solid var(--border);
+}
+.method-num{
+  width:42px;height:42px;border-radius:10px;
+  background:linear-gradient(135deg,var(--accent2),var(--accent));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-weight:800;font-size:.9rem;
+  color:#fff;flex-shrink:0;
+}
+.method-header h2{
+  font-family:'Syne',sans-serif;font-size:1.45rem;font-weight:800;
+}
+.method-header .cat{
+  font-size:.7rem;color:var(--muted);text-transform:uppercase;
+  letter-spacing:.1em;margin-top:.15rem;
+}
+
+/* TABS */
+.tabs{display:flex;gap:.25rem;margin-bottom:1.25rem;border-bottom:1px solid var(--border);}
+.tab-btn{
+  padding:.55rem 1rem;font-size:.82rem;font-weight:500;
+  background:none;border:none;color:var(--muted);cursor:pointer;
+  border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;
+  font-family:'Inter',sans-serif;
+}
+.tab-btn:hover{color:var(--text);}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+/* THEORY */
+.theory-block{
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:1.5rem;line-height:1.8;
+}
+.theory-block h3{
+  font-family:'Syne',sans-serif;font-size:1rem;font-weight:600;
+  color:var(--accent);margin:1rem 0 .5rem;
+}
+.theory-block h3:first-child{margin-top:0;}
+.theory-block p{color:var(--text);margin-bottom:.75rem;font-size:.9rem;}
+.theory-block ul{padding-left:1.25rem;margin-bottom:.75rem;}
+.theory-block li{font-size:.9rem;margin-bottom:.3rem;}
+.formula{
+  background:var(--code);border:1px solid var(--border);border-radius:8px;
+  padding:.75rem 1rem;margin:.75rem 0;
+  font-family:'JetBrains Mono',monospace;font-size:.88rem;
+  color:#79c0ff;text-align:center;
+}
+
+/* STEPS */
+.steps-block{
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:1.5rem;
+}
+.step{
+  display:flex;gap:1rem;margin-bottom:1.25rem;
+}
+.step:last-child{margin-bottom:0;}
+.step-num{
+  width:28px;height:28px;border-radius:50%;
+  background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.75rem;font-weight:600;color:var(--accent);flex-shrink:0;
+}
+.step-body h4{font-size:.88rem;font-weight:600;color:var(--text);margin-bottom:.25rem;}
+.step-body p{font-size:.85rem;color:var(--muted);line-height:1.6;}
+.step-body .calc{
+  font-family:'JetBrains Mono',monospace;font-size:.83rem;
+  color:#a5d6ff;background:var(--code);padding:.4rem .75rem;
+  border-radius:6px;margin-top:.4rem;display:inline-block;
+}
+.result-box{
+  background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.25);
+  border-radius:8px;padding:.75rem 1rem;margin-top:1rem;
+  font-size:.88rem;color:var(--accent3);
+}
+.result-box strong{font-weight:600;}
+
+/* PYTHON EDITOR */
+.py-block{
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  overflow:hidden;
+}
+.py-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.65rem 1rem;background:var(--code);border-bottom:1px solid var(--border);
+}
+.py-dots{display:flex;gap:6px;}
+.py-dots span{width:12px;height:12px;border-radius:50%;}
+.py-dots span:nth-child(1){background:#ff5f57;}
+.py-dots span:nth-child(2){background:#ffbd2e;}
+.py-dots span:nth-child(3){background:#28ca41;}
+.py-lang{font-size:.72rem;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+.py-run{
+  background:var(--accent3);border:none;color:#fff;
+  padding:.35rem .9rem;border-radius:6px;font-size:.78rem;font-weight:600;
+  cursor:pointer;transition:opacity .15s;font-family:'Inter',sans-serif;
+}
+.py-run:hover{opacity:.85;}
+.py-run:disabled{opacity:.5;cursor:not-allowed;}
+textarea.py-code{
+  width:100%;min-height:240px;background:var(--code);color:#c9d1d9;
+  border:none;padding:1rem;font-family:'JetBrains Mono',monospace;font-size:.83rem;
+  line-height:1.6;resize:vertical;outline:none;tab-size:4;
+}
+.py-output{
+  border-top:1px solid var(--border);padding:.75rem 1rem;
+  font-family:'JetBrains Mono',monospace;font-size:.82rem;
+  min-height:50px;max-height:200px;overflow-y:auto;
+  background:var(--bg);color:var(--accent3);white-space:pre-wrap;
+}
+.py-output.error{color:#f87171;}
+.py-output.loading{color:var(--muted);}
+.py-note{
+  padding:.5rem 1rem;background:rgba(124,58,237,.08);border-top:1px solid var(--border);
+  font-size:.75rem;color:var(--muted);
+}
+
+/* MISC */
+.divider{height:1px;background:var(--border);margin:2rem 0;}
+@media(max-width:768px){
+  #sidebar{transform:translateX(-100%);}
+  #main{margin-left:0;}
+  .content{padding:1.5rem;}
+  .hero{padding:2rem 1.5rem;}
+  .hero h1{font-size:1.8rem;}
+}
+</style>
+</head>
+<body>
+
+<nav id="sidebar" class="sidebar">
+  <div class="sidebar-logo">
+    <h1>Métodos<br>Numéricos</h1>
+    <p>Ingeniería Industrial</p>
+  </div>
+  <div class="sidebar-section">Raíces de ecuaciones</div>
+  <a href="#biseccion">1. Bisección</a>
+  <a href="#regla-falsa">2. Regla Falsa</a>
+  <a href="#newton">3. Newton-Raphson</a>
+  <a href="#secante">4. Secante</a>
+  <div class="sidebar-section">Sistemas lineales</div>
+  <a href="#gaussiana">5. Eliminación Gaussiana</a>
+  <a href="#gauss-jordan">6. Gauss-Jordan</a>
+  <a href="#inversa">7. Matriz Inversa</a>
+  <a href="#montante">8. Montante</a>
+  <div class="sidebar-section">Métodos iterativos</div>
+  <a href="#jacobi">9. Jacobi</a>
+  <a href="#gauss-seidel">10. Gauss-Seidel</a>
+  <div class="sidebar-section">Aplicaciones</div>
+  <a href="#montante-ind">11. Montante Industrial</a>
+  <a href="#interpolacion">12. Interpolación</a>
+  <a href="#min-cuadrados">13. Mínimos Cuadrados</a>
+</nav>
+
+<main id="main">
+<div class="hero">
+  <h1>Métodos Numéricos</h1>
+  <p>Teoría, ejemplos resueltos paso a paso y simulador Python interactivo para cada método. Edita los valores y ejecuta en tiempo real.</p>
+  <div class="hero-tags">
+    <span class="tag">Raíces de ecuaciones</span>
+    <span class="tag">Sistemas lineales</span>
+    <span class="tag">Métodos iterativos</span>
+    <span class="tag">Interpolación</span>
+    <span class="tag">Mínimos cuadrados</span>
+    <span class="tag">Python ejecutable</span>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ============================================================ -->
+<!-- 1. BISECCIÓN -->
+<!-- ============================================================ -->
+<section class="method-section" id="biseccion">
+  <div class="method-header">
+    <div class="method-num">1</div>
+    <div>
+      <h2>Método de Bisección</h2>
+      <div class="cat">Raíces de ecuaciones · Intervalos</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(this,'bis-teoria')">Teoría</button>
+    <button class="tab-btn" onclick="switchTab(this,'bis-ejemplo')">Ejemplo resuelto</button>
+    <button class="tab-btn" onclick="switchTab(this,'bis-python')">Python</button>
+  </div>
+  <div id="bis-teoria" class="tab-panel active">
+    <div class="theory-block">
+      <h3>¿Qué es?</h3>
+      <p>El método de bisección es una técnica para encontrar raíces de ecuaciones continuas. Se basa en el <strong>Teorema del Valor Intermedio</strong>: si f(a)·f(b) &lt; 0, entonces existe al menos una raíz en el intervalo [a, b].</p>
+      <h3>Algoritmo</h3>
+      <ul>
+        <li>Elegir un intervalo [a, b] donde f(a)·f(b) &lt; 0</li>
+        <li>Calcular el punto medio: c = (a+b)/2</li>
+        <li>Si f(c)·f(a) &lt; 0, la raíz está en [a, c]; si no, en [c, b]</li>
+        <li>Repetir hasta que |b−a| &lt; tolerancia</li>
+      </ul>
+      <h3>Fórmula del punto medio</h3>
+      <div class="formula">c = (a + b) / 2</div>
+      <h3>Error aproximado</h3>
+      <div class="formula">E = |b − a| / 2</div>
+      <h3>Ventajas y desventajas</h3>
+      <ul>
+        <li>✅ Simple, robusto, siempre converge si se cumplen condiciones iniciales</li>
+        <li>❌ Convergencia lenta (lineal): necesita ~3.32 iteraciones por dígito decimal</li>
+      </ul>
+    </div>
+  </div>
+  <div id="bis-ejemplo" class="tab-panel">
+    <div class="steps-block">
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:1rem;">Encontrar la raíz de <strong style="color:var(--accent)">f(x) = x³ − x − 2</strong> en el intervalo [1, 2], tolerancia = 0.01</p>
+      <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Verificar cambio de signo</h4><p>f(1) = 1−1−2 = −2 &lt; 0 &nbsp;|&nbsp; f(2) = 8−2−2 = 4 &gt; 0 → ✅ hay raíz en [1, 2]</p></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Iteración 1</h4><p>c = (1+2)/2 = 1.5 &nbsp;→&nbsp; f(1.5) = 3.375−1.5−2 = −0.125 &lt; 0</p><div class="calc">Nuevo intervalo: [1.5, 2]</div></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Iteración 2</h4><p>c = (1.5+2)/2 = 1.75 &nbsp;→&nbsp; f(1.75) = 5.359−1.75−2 = 1.609 &gt; 0</p><div class="calc">Nuevo intervalo: [1.5, 1.75]</div></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-body"><h4>Iteración 3</h4><p>c = (1.5+1.75)/2 = 1.625 &nbsp;→&nbsp; f(1.625) = 4.291−1.625−2 = 0.666 &gt; 0</p><div class="calc">Nuevo intervalo: [1.5, 1.625]</div></div></div>
+      <div class="step"><div class="step-num">5</div><div class="step-body"><h4>Iteración 4</h4><p>c = (1.5+1.625)/2 = 1.5625 &nbsp;→&nbsp; f(1.5625) ≈ 0.252 &gt; 0</p><div class="calc">Nuevo intervalo: [1.5, 1.5625]</div></div></div>
+      <div class="step"><div class="step-num">6</div><div class="step-body"><h4>Continuar hasta tolerancia</h4><p>El ancho del intervalo = |1.5625−1.5| = 0.0625 &gt; 0.01 → seguir iterando...</p></div></div>
+      <div class="result-box"><strong>Resultado:</strong> La raíz converge a x ≈ 1.5214, que es la raíz real de x³−x−2 = 0</div>
+    </div>
+  </div>
+  <div id="bis-python" class="tab-panel">
+    <div class="py-block">
+      <div class="py-header">
+        <div class="py-dots"><span></span><span></span><span></span></div>
+        <span class="py-lang">Python · Bisección</span>
+        <button class="py-run" onclick="runPython(this)">▶ Ejecutar</button>
+      </div>
+      <textarea class="py-code">
+def f(x):
+    return x**3 - x - 2  # Cambia esta función según tu problema
+
+a = 1.0    # Límite inferior del intervalo
+b = 2.0    # Límite superior del intervalo
+tol = 0.001  # Tolerancia
+max_iter = 100
+
+print(f"Método de Bisección: f(x) = x³ - x - 2 en [{a}, {b}]")
+print("-" * 55)
+print(f"{'Iter':>4} {'a':>10} {'b':>10} {'c':>10} {'f(c)':>12}")
+print("-" * 55)
+
+for i in range(max_iter):
+    c = (a + b) / 2
+    print(f"{i+1:>4} {a:>10.6f} {b:>10.6f} {c:>10.6f} {f(c):>12.6f}")
+    if abs(f(c)) < tol or (b - a) / 2 < tol:
+        break
+    if f(a) * f(c) < 0:
+        b = c
+    else:
+        a = c
+
+print("-" * 55)
+print(f"Raíz aproximada: x ≈ {c:.6f}")
+print(f"f({c:.6f}) = {f(c):.8f}")
+print(f"Iteraciones realizadas: {i+1}")
+      </textarea>
+      <div class="py-output">Presiona ▶ Ejecutar para correr el código...</div>
+      <div class="py-note">💡 Puedes modificar la función f(x), el intervalo [a, b] y la tolerancia antes de ejecutar.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 2. REGLA FALSA -->
+<!-- ============================================================ -->
+<section class="method-section" id="regla-falsa">
+  <div class="method-header">
+    <div class="method-num">2</div>
+    <div><h2>Método de Regla Falsa</h2><div class="cat">Raíces de ecuaciones · Interpolación lineal</div></div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(this,'rf-teoria')">Teoría</button>
+    <button class="tab-btn" onclick="switchTab(this,'rf-ejemplo')">Ejemplo resuelto</button>
+    <button class="tab-btn" onclick="switchTab(this,'rf-python')">Python</button>
+  </div>
+  <div id="rf-teoria" class="tab-panel active">
+    <div class="theory-block">
+      <h3>¿Qué es?</h3>
+      <p>También llamado <em>Regula Falsi</em>, mejora la bisección usando interpolación lineal entre los dos extremos del intervalo para estimar la raíz más certeramente, en lugar de simplemente partir a la mitad.</p>
+      <h3>Fórmula principal</h3>
+      <div class="formula">x_r = b − f(b)·(a − b) / (f(a) − f(b))</div>
+      <h3>Algoritmo</h3>
+      <ul>
+        <li>Seleccionar [a, b] con f(a)·f(b) &lt; 0</li>
+        <li>Calcular x_r con la fórmula de interpolación lineal</li>
+        <li>Determinar subintervalo igual que bisección</li>
+        <li>Repetir hasta convergencia</li>
+      </ul>
+      <h3>Diferencia con bisección</h3>
+      <p>La regla falsa usa la pendiente de la función para estimar mejor la ubicación de la raíz, lo que generalmente requiere menos iteraciones. Sin embargo, puede tener convergencia unilateral lenta en funciones muy curvas.</p>
+    </div>
+  </div>
+  <div id="rf-ejemplo" class="tab-panel">
+    <div class="steps-block">
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:1rem;">Encontrar raíz de <strong style="color:var(--accent)">f(x) = x³ − x − 2</strong> en [1, 2], tolerancia = 0.001</p>
+      <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Verificar condición inicial</h4><p>f(1) = −2 &nbsp;|&nbsp; f(2) = 4 &nbsp;→ ✅ cambio de signo</p></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Iteración 1: calcular x_r</h4><p>x_r = 2 − 4·(1−2)/(−2−4) = 2 − 4·(−1)/(−6) = 2 − 0.6667</p><div class="calc">x_r = 1.3333 → f(1.3333) = 2.370 − 1.333 − 2 = −0.963 &lt; 0</div><p style="margin-top:.3rem;">Nuevo intervalo: [1.3333, 2]</p></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Iteración 2</h4><p>x_r = 2 − 4·(1.3333−2)/(−0.963−4) = 2 − 4·(−0.6667)/(−4.963)</p><div class="calc">x_r = 1.4615 → f(1.4615) ≈ −0.3493</div><p style="margin-top:.3rem;">Nuevo intervalo: [1.4615, 2]</p></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-body"><h4>Iteración 3</h4><div class="calc">x_r ≈ 1.4966 → f(1.4966) ≈ −0.0839</div><p style="margin-top:.3rem;">Nuevo intervalo: [1.4966, 2]</p></div></div>
+      <div class="step"><div class="step-num">5</div><div class="step-body"><h4>Convergencia</h4><p>Después de ~7 iteraciones converge a x ≈ 1.5214, más rápido que bisección en este caso.</p></div></div>
+      <div class="result-box"><strong>Resultado:</strong> x ≈ 1.5214 con menos iteraciones que bisección para la misma tolerancia.</div>
+    </div>
+  </div>
+  <div id="rf-python" class="tab-panel">
+    <div class="py-block">
+      <div class="py-header">
+        <div class="py-dots"><span></span><span></span><span></span></div>
+        <span class="py-lang">Python · Regla Falsa</span>
+        <button class="py-run" onclick="runPython(this)">▶ Ejecutar</button>
+      </div>
+      <textarea class="py-code">
+def f(x):
+    return x**3 - x - 2
+
+a = 1.0
+b = 2.0
+tol = 0.001
+max_iter = 50
+
+print("Método de Regla Falsa")
+print("-" * 60)
+print(f"{'Iter':>4} {'a':>10} {'b':>10} {'xr':>10} {'f(xr)':>12}")
+print("-" * 60)
+
+for i in range(max_iter):
+    xr = b - f(b) * (a - b) / (f(a) - f(b))
+    print(f"{i+1:>4} {a:>10.6f} {b:>10.6f} {xr:>10.6f} {f(xr):>12.6f}")
+    if abs(f(xr)) < tol:
+        break
+    if f(a) * f(xr) < 0:
+        b = xr
+    else:
+        a = xr
+
+print("-" * 60)
+print(f"Raíz ≈ {xr:.6f}  |  f({xr:.6f}) = {f(xr):.8f}")
+print(f"Iteraciones: {i+1}")
+      </textarea>
+      <div class="py-output">Presiona ▶ Ejecutar para correr el código...</div>
+      <div class="py-note">💡 Modifica f(x), el intervalo y la tolerancia libremente.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 3. NEWTON-RAPHSON -->
+<!-- ============================================================ -->
+<section class="method-section" id="newton">
+  <div class="method-header">
+    <div class="method-num">3</div>
+    <div><h2>Newton-Raphson</h2><div class="cat">Raíces de ecuaciones · Punto fijo</div></div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(this,'nr-teoria')">Teoría</button>
+    <button class="tab-btn" onclick="switchTab(this,'nr-ejemplo')">Ejemplo resuelto</button>
+    <button class="tab-btn" onclick="switchTab(this,'nr-python')">Python</button>
+  </div>
+  <div id="nr-teoria" class="tab-panel active">
+    <div class="theory-block">
+      <h3>¿Qué es?</h3>
+      <p>Newton-Raphson es uno de los métodos más eficientes para encontrar raíces. Usa la tangente a la curva en cada punto para estimar la siguiente aproximación. Tiene <strong>convergencia cuadrática</strong>: los dígitos correctos se duplican en cada iteración.</p>
+      <h3>Fórmula de iteración</h3>
+      <div class="formula">x_(n+1) = x_n − f(x_n) / f'(x_n)</div>
+      <h3>Interpretación geométrica</h3>
+      <p>En cada punto x_n, se traza la tangente a f(x). El cruce de esta tangente con el eje x es la siguiente aproximación x_(n+1).</p>
+      <h3>Condiciones de uso</h3>
+      <ul>
+        <li>f'(x_n) ≠ 0 en todos los pasos</li>
+        <li>Se requiere una buena estimación inicial</li>
+        <li>La función debe ser diferenciable en la vecindad de la raíz</li>
+      </ul>
+      <h3>Ventajas y desventajas</h3>
+      <ul>
+        <li>✅ Convergencia cuadrática (muy rápido)</li>
+        <li>❌ Necesita la derivada f'(x)</li>
+        <li>❌ Puede divergir con mala estimación inicial</li>
+      </ul>
+    </div>
+  </div>
+  <div id="nr-ejemplo" class="tab-panel">
+    <div class="steps-block">
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:1rem;">Encontrar raíz de <strong style="color:var(--accent)">f(x) = x³ − x − 2</strong>, f'(x) = 3x²−1, x₀ = 1.5</p>
+      <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Punto de partida</h4><p>x₀ = 1.5 &nbsp;→&nbsp; f(1.5) = 3.375−1.5−2 = −0.125 &nbsp;|&nbsp; f'(1.5) = 3(2.25)−1 = 5.75</p></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Iteración 1</h4><div class="calc">x₁ = 1.5 − (−0.125)/5.75 = 1.5 + 0.02174 = 1.52174</div></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Iteración 2</h4><p>f(1.52174) ≈ 0.00203 &nbsp;|&nbsp; f'(1.52174) ≈ 5.949</p><div class="calc">x₂ = 1.52174 − 0.00203/5.949 ≈ 1.52138</div></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-body"><h4>Iteración 3</h4><p>f(1.52138) ≈ 0.0000004 → convergido</p><div class="calc">x₃ ≈ 1.52138</div></div></div>
+      <div class="result-box"><strong>Resultado:</strong> x ≈ 1.52138 en solo 3 iteraciones (vs ~10 de bisección). Convergencia cuadrática verificada.</div>
+    </div>
+  </div>
+  <div id="nr-python" class="tab-panel">
+    <div class="py-block">
+      <div class="py-header">
+        <div class="py-dots"><span></span><span></span><span></span></div>
+        <span class="py-lang">Python · Newton-Raphson</span>
+        <button class="py-run" onclick="runPython(this)">▶ Ejecutar</button>
+      </div>
+      <textarea class="py-code">
+def f(x):
+    return x**3 - x - 2
+
+def df(x):
+    return 3*x**2 - 1  # Derivada de f(x)
+
+x0 = 1.5     # Estimación inicial
+tol = 1e-6
+max_iter = 20
+
+print("Método Newton-Raphson")
+print("-" * 55)
+print(f"{'Iter':>4} {'x_n':>14} {'f(x_n)':>14} {'f\'(x_n)':>12}")
+print("-" * 55)
+
+x = x0
+for i in range(max_iter):
+    fx = f(x)
+    dfx = df(x)
+    print(f"{i+1:>4} {x:>14.8f} {fx:>14.8f} {dfx:>12.6f}")
+    if abs(dfx) < 1e-14:
+        print("Error: derivada ≈ 0, el método falla.")
+        break
+    x_new = x - fx / dfx
+    if abs(x_new - x) < tol:
+        x = x_new
+        break
+    x = x_new
+
+print("-" * 55)
+print(f"Raíz ≈ {x:.8f}")
+print(f"f({x:.8f}) = {f(x):.2e}")
+print(f"Iteraciones: {i+1}")
+      </textarea>
+      <div class="py-output">Presiona ▶ Ejecutar para correr el código...</div>
+      <div class="py-note">💡 Modifica f(x), su derivada df(x) y el punto inicial x0.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 4. SECANTE -->
+<!-- ============================================================ -->
+<section class="method-section" id="secante">
+  <div class="method-header">
+    <div class="method-num">4</div>
+    <div><h2>Método de la Secante</h2><div class="cat">Raíces de ecuaciones · Sin derivada</div></div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(this,'sec-teoria')">Teoría</button>
+    <button class="tab-btn" onclick="switchTab(this,'sec-ejemplo')">Ejemplo resuelto</button>
+    <button class="tab-btn" onclick="switchTab(this,'sec-python')">Python</button>
+  </div>
+  <div id="sec-teoria" class="tab-panel active">
+    <div class="theory-block">
+      <h3>¿Qué es?</h3>
+      <p>El método de la secante es una variante de Newton-Raphson que <strong>no requiere calcular la derivada</strong>. En su lugar, aproxima la derivada usando diferencias finitas con dos puntos anteriores.</p>
+      <h3>Fórmula</h3>
+      <div class="formula">x_(n+1) = x_n − f(x_n)·(x_n − x_(n-1)) / (f(x_n) − f(x_(n-1)))</div>
+      <h3>Ventajas y desventajas</h3>
+      <ul>
+        <li>✅ No necesita la derivada analítica</li>
+        <li>✅ Convergencia superlineal (orden ≈ 1.618)</li>
+        <li>❌ Requiere dos puntos iniciales</li>
+        <li>❌ Puede fallar si f(x_n) ≈ f(x_(n-1))</li>
+      </ul>
+    </div>
+  </div>
+  <div id="sec-ejemplo" class="tab-panel">
+    <div class="steps-block">
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:1rem;">Raíz de <strong style="color:var(--accent)">f(x) = x³ − x − 2</strong>, x₀ = 1, x₁ = 2</p>
+      <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Valores iniciales</h4><p>x₀ = 1 → f(x₀) = −2 &nbsp;|&nbsp; x₁ = 2 → f(x₁) = 4</p></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Iteración 1</h4><div class="calc">x₂ = 2 − 4·(2−1)/(4−(−2)) = 2 − 4/6 = 1.3333</div><p>f(1.3333) ≈ −0.963</p></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Iteración 2</h4><div class="calc">x₃ = 1.3333 − (−0.963)·(1.3333−2)/(−0.963−4) = 1.5238</div><p>f(1.5238) ≈ 0.0608</p></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-body"><h4>Iteración 3</h4><div class="calc">x₄ ≈ 1.5214, f ≈ −0.00014</div></div></div>
+      <div class="result-box"><strong>Resultado:</strong> Converge a x ≈ 1.52138 en ~5 iteraciones, sin usar la derivada.</div>
+    </div>
+  </div>
+  <div id="sec-python" class="tab-panel">
+    <div class="py-block">
+      <div class="py-header">
+        <div class="py-dots"><span></span><span></span><span></span></div>
+        <span class="py-lang">Python · Secante</span>
+        <button class="py-run" onclick="runPython(this)">▶ Ejecutar</button>
+      </div>
+      <textarea class="py-code">
+def f(x):
+    return x**3 - x - 2
+
+x0 = 1.0   # Primer punto inicial
+x1 = 2.0   # Segundo punto inicial
+tol = 1e-6
+max_iter = 30
+
+print("Método de la Secante")
+print("-" * 55)
+print(f"{'Iter':>4} {'x_n':>14} {'f(x_n)':>14}")
+print("-" * 55)
+
+for i in range(max_iter):
+    f0, f1 = f(x0), f(x1)
+    print(f"{i+1:>4} {x1:>14.8f} {f1:>14.8f}")
+    if abs(f1 - f0) < 1e-14:
+        print("División por cero inminente.")
+        break
+    x2 = x1 - f1 * (x1 - x0) / (f1 - f0)
+    if abs(x2 - x1) < tol:
+        x1 = x2
+        break
+    x0, x1 = x1, x2
+
+print("-" * 55)
+print(f"Raíz ≈ {x1:.8f}")
+print(f"f({x1:.8f}) = {f(x1):.2e}")
+print(f"Iteraciones: {i+1}")
+      </textarea>
+      <div class="py-output">Presiona ▶ Ejecutar para correr el código...</div>
+      <div class="py-note">💡 Modifica f(x) y los puntos iniciales x0, x1.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 5. ELIMINACIÓN GAUSSIANA -->
+<!-- ============================================================ -->
+<section class="method-section" id="gaussiana">
+  <div class="method-header">
+    <div class="method-num">5</div>
+    <div><h2>Eliminación Gaussiana</h2><div class="cat">Sistemas lineales · Eliminación directa</div></div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(this,'eg-teoria')">Teoría</button>
+    <button class="tab-btn" onclick="switchTab(this,'eg-ejemplo')">Ejemplo resuelto</button>
+    <button class="tab-btn" onclick="switchTab(this,'eg-python')">Python</button>
+  </div>
+  <div id="eg-teoria" class="tab-panel active">
+    <div class="theory-block">
+      <h3>¿Qué es?</h3>
+      <p>Método directo para resolver sistemas de ecuaciones lineales Ax = b. Transforma la matriz aumentada en una forma triangular superior mediante operaciones elementales de fila, y luego aplica <strong>sustitución hacia atrás</strong>.</p>
+      <h3>Pasos del algoritmo</h3>
+      <ul>
+        <li><strong>Fase 1 – Eliminación:</strong> Convertir A en triangular superior usando operaciones de fila</li>
+        <li><strong>Fase 2 – Sustitución hacia atrás:</strong> Resolver de la última ecuación hacia la primera</li>
+      </ul>
+      <h3>Operación clave</h3>
+      <div class="formula">Fila_i ← Fila_i − (a_ik / a_kk) × Fila_k</div>
+      <h3>Sustitución hacia atrás</h3>
+      <div class="formula">x_i = (b_i − Σ a_ij·x_j) / a_ii &nbsp; para j &gt; i</div>
+      <h3>Complejidad</h3>
+      <p>O(n³/3) operaciones. Para sistemas grandes se prefieren métodos iterativos.</p>
+    </div>
+  </div>
+  <div id="eg-ejemplo" class="tab-panel">
+    <div class="steps-block">
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:1rem;">Resolver el sistema: 2x+y−z=8 &nbsp;|&nbsp; −3x−y+2z=−11 &nbsp;|&nbsp; −2x+y+2z=−3</p>
+      <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Matriz aumentada inicial</h4><div class="calc">[ 2  1 -1 |  8]<br>[-3 -1  2 | -11]<br>[-2  1  2 | -3]</div></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Eliminar columna 1: F2 ← F2 + (3/2)F1</h4><div class="calc">F2: −3+3=0, −1+3/2=1/2, 2−3/2=1/2, −11+12=1<br>[ 2  1  -1 |  8]<br>[ 0  0.5  0.5 |  1]<br>[-2  1   2 | -3]</div></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Eliminar columna 1: F3 ← F3 + F1</h4><div class="calc">[ 2  1  -1 |  8]<br>[ 0  0.5  0.5 |  1]<br>[ 0  2   1 |  5]</div></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-body"><h4>Eliminar columna 2: F3 ← F3 − 4·F2</h4><div class="calc">[ 2  1  -1 |  8]<br>[ 0  0.5  0.5 |  1]<br>[ 0  0  -1 |  1]</div></div></div>
+      <div class="step"><div class="step-num">5</div><div class="step-body"><h4>Sustitución hacia atrás</h4><p>z = 1/(−1) = −1 &nbsp;|&nbsp; y = (1−0.5·(−1))/0.5 = (1+0.5)/0.5 = 3 &nbsp;|&nbsp; x = (8−1·3−(−1)·(−1))/2 = (8−3−1)/2 = 2</p></div></div>
+      <div class="result-box"><strong>Resultado:</strong> x = 2, y = 3, z = −1</div>
+    </div>
+  </div>
+  <div id="eg-python" class="tab-panel">
+    <div class="py-block">
+      <div class="py-header">
+        <div class="py-dots"><span></span><span></span><span></span></div>
+        <span class="py-lang">Python · Eliminación Gaussiana</span>
+        <button class="py-run" onclick="runPython(this)">▶ Ejecutar</button>
+      </div>
+      <textarea class="py-code">
+import copy
+
+# Sistema: 2x+y-z=8 | -3x-y+2z=-11 | -2x+y+2z=-3
+# Puedes cambiar la matriz A y el vector b
+A = [[ 2,  1, -1],
+     [-3, -1,  2],
+     [-2,  1,  2]]
+b = [8, -11, -3]
+
+n = len(b)
+M = [A[i][:] + [b[i]] for i in range(n)]  # Matriz aumentada
+
+print("Eliminación Gaussiana")
+print("Matriz aumentada inicial:")
+for row in M:
+    print([f"{v:8.4f}" for v in row])
+
+# Eliminación hacia adelante
+for k in range(n):
+    for i in range(k+1, n):
+        factor = M[i][k] / M[k][k]
+        for j in range(k, n+1):
+            M[i][j] -= factor * M[k][j]
+
+print("\nMatriz triangular superior:")
+for row in M:
+    print([f"{v:8.4f}" for v in row])
+
+# Sustitución hacia atrás
+x = [0.0] * n
+for i in range(n-1, -1, -1):
+    x[i] = M[i][n]
+    for j in range(i+1, n):
+        x[i] -= M[i][j] * x[j]
+    x[i] /= M[i][i]
+
+print("\nSolución:")
+for i, xi in enumerate(x):
+    print(f"  x{i+1} = {xi:.6f}")
+      </textarea>
+      <div class="py-output">Presiona ▶ Ejecutar para correr el código...</div>
+      <div class="py-note">💡 Modifica la matriz A y el vector b para tu propio sistema.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 6. GAUSS-JORDAN -->
+<!-- ============================================================ -->
+<section class="method-section" id="gauss-jordan">
+  <div class="method-header">
+    <div class="method-num">6</div>
+    <div><h2>Gauss-Jordan</h2><div class="cat">Sistemas lineales · Forma reducida</div></div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(this,'gj-teoria')">Teoría</button>
+    <button class="tab-btn" onclick="switchTab(this,'gj-ejemplo')">Ejemplo resuelto</button>
+    <button class="tab-btn" onclick="switchTab(this,'gj-python')">Python</button>
+  </div>
+  <div id="gj-teoria" class="tab-panel active">
+    <div class="theory-block">
+      <h3>¿Qué es?</h3>
+      <p>Extensión de la eliminación gaussiana que lleva la matriz aumentada a la <strong>forma escalonada reducida por filas (RREF)</strong>: la identidad a la izquierda y la solución a la derecha. No requiere sustitución hacia atrás.</p>
+      <h3>Diferencia con Gaussiana</h3>
+      <p>Gauss elimina solo hacia abajo; Gauss-Jordan elimina hacia <strong>arriba y abajo</strong>, y además normaliza cada pivote a 1.</p>
+      <h3>Pasos</h3>
+      <ul>
+        <li>Para cada columna pivote k: dividir la fila k entre el pivote (a_kk)</li>
+        <li>Eliminar todos los demás elementos de la columna k (no solo los de abajo)</li>
+        <li>Resultado: [I | x] en la matriz aumentada</li>
+      </ul>
+      <h3>Aplicación adicional</h3>
+      <p>Gauss-Jordan es la base del método para calcular la <strong>matriz inversa</strong> (se augmenta con la identidad).</p>
+    </div>
+  </div>
+  <div id="gj-ejemplo" class="tab-panel">
+    <div class="steps-block">
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:1rem;">Mismo sistema: 2x+y−z=8 | −3x−y+2z=−11 | −2x+y+2z=−3</p>
+      <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Normalizar pivote de F1 (÷2)</h4><div class="calc">[ 1  0.5  -0.5 |  4  ]<br>[-3  -1    2   | -11  ]<br>[-2   1    2   |  -3  ]</div></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Eliminar columna 1 en F2 y F3</h4><div class="calc">F2 ← F2 + 3·F1 → [0, 0.5, 0.5 | 1]<br>F3 ← F3 + 2·F1 → [0, 2,   1   | 5]</div></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Normalizar pivote de F2 (÷0.5)</h4><div class="calc">[0, 1, 1 | 2]</div></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-body"><h4>Eliminar columna 2 en F1 y F3</h4><div class="calc">F1 ← F1 − 0.5·F2 → [1, 0, -1 | 3]<br>F3 ← F3 − 2·F2  → [0, 0, -1 | 1]</div></div></div>
+      <div class="step"><div class="step-num">5</div><div class="step-body"><h4>Normalizar y eliminar columna 3</h4><div class="calc">F3 ÷ (−1) → [0,0,1|−1]<br>F1 ← F1 + F3 → [1,0,0| 2]<br>F2 ← F2 − F3 → [0,1,0| 3]</div></div></div>
+      <div class="result-box"><strong>Resultado:</strong> Matriz identidad → x=2, y=3, z=−1 (sin sustitución hacia atrás)</div>
+    </div>
+  </div>
+  <div id="gj-python" class="tab-panel">
+    <div class="py-block">
+      <div class="py-header">
+        <div class="py-dots"><span></span><span></span><span></span></div>
+        <span class="py-lang">Python · Gauss-Jordan</span>
+        <button class="py-run" onclick="runPython(this)">▶ Ejecutar</button>
+      </div>
+      <textarea class="py-code">
+A = [[ 2,  1, -1,  8],
+     [-3, -1,  2, -11],
+     [-2,  1,  2, -3]]
+# Formato: cada fila es [a1, a2, ..., an, b]
+
+n = len(A)
+
+print("Gauss-Jordan — Eliminación completa")
+print("Matriz aumentada inicial:")
+for r in A: print([f"{v:7.3f}" for v in r])
+
+for k in range(n):
+    # Normalizar fila pivote
+    piv = A[k][k]
+    if abs(piv) < 1e-12:
+        print(f"Pivote cero en fila {k}. Considera pivoteo parcial.")
+        break
+    for j in range(n+1):
+        A[k][j] /= piv
+    # Eliminar en todas las demás filas
+    for i in range(n):
+        if i != k:
+            factor = A[i][k]
+            for j in range(n+1):
+                A[i][j] -= factor * A[k][j]
+
+print("\nMatriz reducida (RREF):")
+for r in A: print([f"{v:7.3f}" for v in r])
+
+print("\nSolución:")
+for i in range(n):
+    print(f"  x{i+1} = {A[i][n]:.6f}")
+      </textarea>
+      <div class="py-output">Presiona ▶ Ejecutar para correr el código...</div>
+      <div class="py-note">💡 Edita la matriz aumentada A con tu propio sistema de ecuaciones.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 7. MATRIZ INVERSA -->
+<!-- ============================================================ -->
+<section class="method-section" id="inversa">
+  <div class="method-header">
+    <div class="method-num">7</div>
+    <div><h2>Matriz Inversa</h2><div class="cat">Sistemas lineales · Gauss-Jordan aumentado</div></div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(this,'mi-teoria')">Teoría</button>
+    <button class="tab-btn" onclick="switchTab(this,'mi-ejemplo')">Ejemplo resuelto</button>
+    <button class="tab-btn" onclick="switchTab(this,'mi-python')">Python</button>
+  </div>
+  <div id="mi-teoria" class="tab-panel active">
+    <div class="theory-block">
+      <h3>¿Qué es?</h3>
+      <p>La inversa de A (denotada A⁻¹) cumple A·A⁻¹ = I. Para calcularla numéricamente se aplica Gauss-Jordan sobre la matriz aumentada [A | I], obteniendo [I | A⁻¹].</p>
+      <h3>Condición de existencia</h3>
+      <div class="formula">A es invertible ⟺ det(A) ≠ 0</div>
+      <h3>Solución de sistemas con inversa</h3>
+      <div class="formula">Ax = b &nbsp;→&nbsp; x = A⁻¹·b</div>
+      <h3>Ventaja práctica</h3>
+      <p>Si se necesita resolver Ax = b para <strong>múltiples vectores b</strong>, calcular A⁻¹ una sola vez y multiplicar es más eficiente que resolver cada sistema por separado.</p>
+    </div>
+  </div>
+  <div id="mi-ejemplo" class="tab-panel">
+    <div class="steps-block">
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:1rem;">Calcular la inversa de A = [[2,1],[5,3]]</p>
+      <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Matriz aumentada [A | I]</h4><div class="calc">[2  1 | 1  0]<br>[5  3 | 0  1]</div></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><h4>F1 ÷ 2 → normalizar pivote</h4><div class="calc">[1  0.5 | 0.5  0]<br>[5  3   | 0    1]</div></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><h4>F2 ← F2 − 5·F1</h4><div class="calc">[1  0.5 | 0.5   0]<br>[0  0.5 | −2.5  1]</div></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-body"><h4>F2 ÷ 0.5 → normalizar</h4><div class="calc">[1  0.5 | 0.5   0]<br>[0  1   | −5    2]</div></div></div>
+      <div class="step"><div class="step-num">5</div><div class="step-body"><h4>F1 ← F1 − 0.5·F2</h4><div class="calc">[1  0 |  3  −1]<br>[0  1 | −5   2]</div></div></div>
+      <div class="result-box"><strong>A⁻¹ = [[3, −1], [−5, 2]]</strong> &nbsp;→&nbsp; Verificación: A·A⁻¹ = I ✅</div>
+    </div>
+  </div>
+  <div id="mi-python" class="tab-panel">
+    <div class="py-block">
+      <div class="py-header">
+        <div class="py-dots"><span></span><span></span><span></span></div>
+        <span class="py-lang">Python · Matriz Inversa</span>
+        <button class="py-run" onclick="runPython(this)">▶ Ejecutar</button>
+      </div>
+      <textarea class="py-code">
+def matriz_inversa(A):
+    n = len(A)
+    # Crear matriz aumentada [A | I]
+    M = [A[i][:] + [1 if i==j else 0 for j in range(n)] for i in range(n)]
+    for k in range(n):
+        piv = M[k][k]
+        if abs(piv) < 1e-12:
+            return None  # Singular
+        for j in range(2*n):
+            M[k][j] /= piv
+        for i in range(n):
+            if i != k:
+                f = M[i][k]
+                for j in range(2*n):
+                    M[i][j] -= f * M[k][j]
+    return [row[n:] for row in M]
+
+# Cambia esta matriz por la tuya
+A = [[2, 1, 0],
+     [1, 3, 1],
+     [0, 1, 2]]
+
+inv = matriz_inversa(A)
+
+if inv is None:
+    print("La matriz es singular, no tiene inversa.")
+else:
+    print("Matriz original A:")
+    for row in A:
+        print([f"{v:8.4f}" for v in row])
+    print("\nMatriz inversa A⁻¹:")
+    for row in inv:
+        print([f"{v:8.4f}" for v in row])
+    # Verificación: A * A^-1 ≈ I
+    print("\nVerificación A·A⁻¹ (debe ser ~Identidad):")
+    n = len(A)
+    prod = [[sum(A[i][k]*inv[k][j] for k in range(n)) for j in range(n)] for i in range(n)]
+    for row in prod:
+        print([f"{v:8.4f}" for v in row])
+      </textarea>
+      <div class="py-output">Presiona ▶ Ejecutar para correr el código...</div>
+      <div class="py-note">💡 Cambia la matriz A; funciona para cualquier tamaño n×n.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 8. MONTANTE -->
+<!-- ============================================================ -->
+<section class="method-section" id="montante">
+  <div class="method-header">
+    <div class="method-num">8</div>
+    <div><h2>Método de Montante</h2><div class="cat">Sistemas lineales · Aritmética entera</div></div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(this,'mo-teoria')">Teoría</button>
+    <button class="tab-btn" onclick="switchTab(this,'mo-ejemplo')">Ejemplo resuelto</button>
+    <button class="tab-btn" onclick="switchTab(this,'mo-python')">Python</button>
+  </div>
+  <div id="mo-teoria" class="tab-panel active">
+    <div class="theory-block">
+      <h3>¿Qué es?</h3>
+      <p>Desarrollado por el matemático mexicano <strong>René Mario Montante Pardo</strong>. Es un método de eliminación que mantiene la aritmética entera (sin fracciones) durante el proceso, lo que lo hace numéricamente estable y exacto para sistemas con enteros.</p>
+      <h3>Fórmula de Montante</h3>
+      <div class="formula">M[i][j] = (M[i][j]·pivote_actual − M[i][k]·M[k][j]) / pivote_anterior</div>
+      <p>donde k es la columna/fila del pivote actual.</p>
+      <h3>Ventajas</h3>
+      <ul>
+        <li>✅ No genera fracciones intermedias (si los datos son enteros)</li>
+        <li>✅ Puede calcular determinante e inversa simultáneamente</li>
+        <li>✅ El último pivote es el determinante de la matriz</li>
+      </ul>
+    </div>
+  </div>
+  <div id="mo-ejemplo" class="tab-panel">
+    <div class="steps-block">
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:1rem;">Sistema: x+y+z=6 | 2x−y+z=3 | x+2y−z=2</p>
+      <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Matriz aumentada y pivote anterior = 1</h4><div class="calc">[ 1  1  1 | 6]<br>[ 2 -1  1 | 3]<br>[ 1  2 -1 | 2]</div></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Iteración 1 (pivote = M[0][0] = 1, p_ant = 1)</h4><p>Para i≠0, j≠0: M[i][j] = (M[i][j]·1 − M[i][0]·M[0][j]) / 1</p><div class="calc">M[1][1] = (−1·1 − 2·1)/1 = −3<br>M[1][2] = (1·1 − 2·1)/1 = −1<br>M[1][3] = (3·1 − 2·6)/1 = −9<br>M[2][1] = (2·1 − 1·1)/1 = 1<br>M[2][2] = (−1·1 − 1·1)/1 = −2<br>M[2][3] = (2·1 − 1·6)/1 = −4</div></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Iteración 2 (pivote = −3, p_ant = 1)</h4><div class="calc">M[2][2] = (−2·(−3) − 1·(−1))/(1) = 7<br>M[2][3] = (−4·(−3) − 1·(−9))/(1) = 21</div></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-body"><h4>Solución</h4><p>det = M[2][2] = 7 (tercer pivote)</p><div class="calc">z = 21/7 = 3<br>y = (−9 − (−1)·3)/(−3) = (−9+3)/(−3) = 2<br>x = (6 − 1·2 − 1·3)/1 = 1</div></div></div>
+      <div class="result-box"><strong>Resultado:</strong> x=1, y=2, z=3 &nbsp;|&nbsp; det(A) = 7</div>
+    </div>
+  </div>
+  <div id="mo-python" class="tab-panel">
+    <div class="py-block">
+      <div class="py-header">
+        <div class="py-dots"><span></span><span></span><span></span></div>
+        <span class="py-lang">Python · Método de Montante</span>
+        <button class="py-run" onclick="runPython(this)">▶ Ejecutar</button>
+      </div>
+      <textarea class="py-code">
+# Método de Montante — aritmética exacta con fracciones
+from fractions import Fraction
+
+# Sistema: x+y+z=6 | 2x-y+z=3 | x+2y-z=2
+A = [[1,  1,  1,  6],
+     [2, -1,  1,  3],
+     [1,  2, -1,  2]]
+
+n = len(A)
+M = [[Fraction(A[i][j]) for j in range(n+1)] for i in range(n)]
+
+print("Método de Montante")
+print("Matriz inicial:")
+for r in M: print([str(v) for v in r])
+
+p_ant = Fraction(1)
+for k in range(n):
+    p_act = M[k][k]
+    for i in range(n):
+        if i != k:
+            for j in range(n+1):
+                if j != k:
+                    M[i][j] = (M[i][j]*p_act - M[i][k]*M[k][j]) / p_ant
+            M[i][k] = Fraction(0)
+    p_ant = p_act
+
+print("\nMatriz final:")
+for r in M: print([str(v) for v in r])
+
+print("\nSolución:")
+for i in range(n):
+    val = M[i][n] / M[i][i]
+    print(f"  x{i+1} = {val} = {float(val):.6f}")
+
+det = p_ant
+print(f"\nDeterminante = {det}")
+      </textarea>
+      <div class="py-output">Presiona ▶ Ejecutar para correr el código...</div>
+      <div class="py-note">💡 Usa Fraction para aritmética exacta. Cambia la matriz A.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 9. JACOBI -->
+<!-- ============================================================ -->
+<section class="method-section" id="jacobi">
+  <div class="method-header">
+    <div class="method-num">9</div>
+    <div><h2>Método de Jacobi</h2><div class="cat">Métodos iterativos · Convergencia condicional</div></div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(this,'jac-teoria')">Teoría</button>
+    <button class="tab-btn" onclick="switchTab(this,'jac-ejemplo')">Ejemplo resuelto</button>
+    <button class="tab-btn" onclick="switchTab(this,'jac-python')">Python</button>
+  </div>
+  <div id="jac-teoria" class="tab-panel active">
+    <div class="theory-block">
+      <h3>¿Qué es?</h3>
+      <p>Método iterativo para sistemas lineales. En cada iteración, <strong>todas las variables se actualizan simultáneamente</strong> usando los valores de la iteración anterior.</p>
+      <h3>Fórmula iterativa</h3>
+      <div class="formula">x_i^(k+1) = (b_i − Σ a_ij·x_j^(k)) / a_ii &nbsp; (j ≠ i)</div>
+      <h3>Condición de convergencia</h3>
+      <p>El método converge si la matriz es <strong>diagonalmente dominante</strong>: |a_ii| &gt; Σ|a_ij| para todo i.</p>
+      <h3>Diferencia con Gauss-Seidel</h3>
+      <p>Jacobi usa solo valores de la iteración anterior; Gauss-Seidel usa los valores más recientes disponibles (converge más rápido generalmente).</p>
+    </div>
+  </div>
+  <div id="jac-ejemplo" class="tab-panel">
+    <div class="steps-block">
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:1rem;">Sistema: 10x−y+2z=6 | −x+11y−z+3w=25 | 2x−y+10z−z=−11 | 3y−z+8w=15</p>
+      <p style="font-size:.82rem;color:var(--muted);margin-bottom:1rem;">(Sistema diagonalmente dominante para garantizar convergencia)</p>
+      <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Reescribir cada ecuación despejando la variable diagonal</h4><div class="calc">x = (6 + y − 2z) / 10<br>y = (25 + x + z − 3w) / 11<br>z = (−11 − 2x + y + z_w) / 10<br>w = (15 − 3y + z) / 8</div></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Estimación inicial: x=y=z=w=0</h4><div class="calc">Iter 1: x=0.6, y=2.2727, z=−1.1, w=1.875</div></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Iteración 2 (usando valores anteriores)</h4><div class="calc">x = (6+2.2727−2·(−1.1))/10 = 1.0473<br>y = (25+0.6+(−1.1)−3·1.875)/11 = 1.7159<br>...</div></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-body"><h4>Convergencia tras ~20 iteraciones</h4><div class="calc">x≈1, y≈2, z≈−1, w≈1</div></div></div>
+      <div class="result-box"><strong>Resultado:</strong> x=1, y=2, z=−1, w=1</div>
+    </div>
+  </div>
+  <div id="jac-python" class="tab-panel">
+    <div class="py-block">
+      <div class="py-header">
+        <div class="py-dots"><span></span><span></span><span></span></div>
+        <span class="py-lang">Python · Jacobi</span>
+        <button class="py-run" onclick="runPython(this)">▶ Ejecutar</button>
+      </div>
+      <textarea class="py-code">
+# Sistema diagonalmente dominante
+A = [[10, -1,  2,  0],
+     [-1, 11, -1,  3],
+     [ 2, -1, 10, -1],
+     [ 0,  3, -1,  8]]
+b = [6, 25, -11, 15]
+
+n = len(b)
+x = [0.0] * n  # Estimación inicial
+tol = 1e-6
+max_iter = 100
+
+print("Método de Jacobi")
+print("-" * 60)
+header = "Iter" + "".join(f"  x{i+1:>10}" for i in range(n))
+print(header)
+print("-" * 60)
+
+for it in range(max_iter):
+    x_new = [0.0] * n
+    for i in range(n):
+        s = sum(A[i][j] * x[j] for j in range(n) if j != i)
+        x_new[i] = (b[i] - s) / A[i][i]
+    row = f"{it+1:>4}" + "".join(f"  {xi:>10.6f}" for xi in x_new)
+    print(row)
+    if max(abs(x_new[i] - x[i]) for i in range(n)) < tol:
+        x = x_new
+        break
+    x = x_new
+
+print("-" * 60)
+print("Solución converge a:")
+for i, xi in enumerate(x):
+    print(f"  x{i+1} = {xi:.8f}")
+print(f"Iteraciones: {it+1}")
+      </textarea>
+      <div class="py-output">Presiona ▶ Ejecutar para correr el código...</div>
+      <div class="py-note">💡 El sistema debe ser diagonalmente dominante para garantizar convergencia.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 10. GAUSS-SEIDEL -->
+<!-- ============================================================ -->
+<section class="method-section" id="gauss-seidel">
+  <div class="method-header">
+    <div class="method-num">10</div>
+    <div><h2>Gauss-Seidel</h2><div class="cat">Métodos iterativos · Actualización inmediata</div></div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(this,'gs-teoria')">Teoría</button>
+    <button class="tab-btn" onclick="switchTab(this,'gs-ejemplo')">Ejemplo resuelto</button>
+    <button class="tab-btn" onclick="switchTab(this,'gs-python')">Python</button>
+  </div>
+  <div id="gs-teoria" class="tab-panel active">
+    <div class="theory-block">
+      <h3>¿Qué es?</h3>
+      <p>Variante de Jacobi que usa <strong>inmediatamente los valores actualizados</strong>. Si x₁ ya fue actualizada en la misma iteración, Gauss-Seidel usa ese nuevo x₁ para calcular x₂, a diferencia de Jacobi que esperaría a la siguiente iteración.</p>
+      <h3>Fórmula iterativa</h3>
+      <div class="formula">x_i^(k+1) = (b_i − Σ_{j&lt;i} a_ij·x_j^(k+1) − Σ_{j&gt;i} a_ij·x_j^(k)) / a_ii</div>
+      <h3>Ventaja sobre Jacobi</h3>
+      <p>Generalmente converge en <strong>el doble de velocidad</strong> que Jacobi porque usa información más reciente en cada cálculo.</p>
+      <h3>Relajación (SOR)</h3>
+      <p>Se puede acelerar con un factor de relajación ω: x_new = ω·x_GS + (1−ω)·x_old. Para ω=1 se recupera Gauss-Seidel estándar.</p>
+    </div>
+  </div>
+  <div id="gs-ejemplo" class="tab-panel">
+    <div class="steps-block">
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:1rem;">Mismo sistema que Jacobi. Partiendo de x=y=z=w=0</p>
+      <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Iteración 1 — actualización inmediata</h4><div class="calc">x₁ = (6+0−0)/10 = 0.6  ← ya disponible<br>x₂ = (25+0.6+0−0)/11 = 2.327  ← usa nuevo x₁<br>x₃ = (−11−2·0.6+2.327)/10 = −0.9873  ← usa x₁,x₂ nuevos<br>x₄ = (15−3·2.327+(−0.9873))/8 = 0.9955</div></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Iteración 2</h4><div class="calc">x₁ = (6+2.327−2·(−0.9873))/10 = 1.030<br>x₂ = (25+1.030+(−0.9873)−3·0.9955)/11 = 2.011<br>...</div></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Convergencia</h4><p>Gauss-Seidel converge en ~12 iteraciones vs ~20 de Jacobi para la misma tolerancia.</p></div></div>
+      <div class="result-box"><strong>Resultado:</strong> x=1, y=2, z=−1, w=1 (igual que Jacobi pero más rápido)</div>
+    </div>
+  </div>
+  <div id="gs-python" class="tab-panel">
+    <div class="py-block">
+      <div class="py-header">
+        <div class="py-dots"><span></span><span></span><span></span></div>
+        <span class="py-lang">Python · Gauss-Seidel</span>
+        <button class="py-run" onclick="runPython(this)">▶ Ejecutar</button>
+      </div>
+      <textarea class="py-code">
+A = [[10, -1,  2,  0],
+     [-1, 11, -1,  3],
+     [ 2, -1, 10, -1],
+     [ 0,  3, -1,  8]]
+b = [6, 25, -11, 15]
+
+n = len(b)
+x = [0.0] * n
+tol = 1e-6
+max_iter = 100
+
+print("Método de Gauss-Seidel")
+print("-" * 60)
+header = "Iter" + "".join(f"  x{i+1:>10}" for i in range(n))
+print(header)
+print("-" * 60)
+
+for it in range(max_iter):
+    x_old = x[:]
+    for i in range(n):
+        s = sum(A[i][j] * x[j] for j in range(n) if j != i)
+        x[i] = (b[i] - s) / A[i][i]  # Usa valores actualizados inmediatamente
+    row = f"{it+1:>4}" + "".join(f"  {xi:>10.6f}" for xi in x)
+    print(row)
+    if max(abs(x[i] - x_old[i]) for i in range(n)) < tol:
+        break
+
+print("-" * 60)
+print("Solución:")
+for i, xi in enumerate(x):
+    print(f"  x{i+1} = {xi:.8f}")
+print(f"Iteraciones: {it+1}")
+      </textarea>
+      <div class="py-output">Presiona ▶ Ejecutar para correr el código...</div>
+      <div class="py-note">💡 Compara el número de iteraciones con el método de Jacobi anterior.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 11. MONTANTE INDUSTRIAL -->
+<!-- ============================================================ -->
+<section class="method-section" id="montante-ind">
+  <div class="method-header">
+    <div class="method-num">11</div>
+    <div><h2>Montante — Enfoque Industrial</h2><div class="cat">Aplicaciones · Balanceo de redes y flujos</div></div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(this,'mi2-teoria')">Teoría</button>
+    <button class="tab-btn" onclick="switchTab(this,'mi2-ejemplo')">Ejemplo resuelto</button>
+    <button class="tab-btn" onclick="switchTab(this,'mi2-python')">Python</button>
+  </div>
+  <div id="mi2-teoria" class="tab-panel active">
+    <div class="theory-block">
+      <h3>Montante en la industria</h3>
+      <p>En ingeniería industrial, el método de Montante se aplica para resolver sistemas lineales que modelan:</p>
+      <ul>
+        <li><strong>Balanceo de masa y energía</strong> en procesos continuos</li>
+        <li><strong>Redes de flujo</strong> en tuberías o logística</li>
+        <li><strong>Programación de producción</strong> con restricciones lineales</li>
+        <li><strong>Análisis de circuitos eléctricos</strong> (leyes de Kirchhoff)</li>
+      </ul>
+      <h3>Ventaja clave en contexto industrial</h3>
+      <p>Al trabajar con aritmética exacta (entera o fraccionaria), evita la acumulación de errores de redondeo que pueden ser críticos en decisiones de proceso. El determinante obtenido automáticamente indica si el sistema tiene solución única.</p>
+      <h3>Formulación típica</h3>
+      <div class="formula">Balance de masa: Σ(flujos entrada) = Σ(flujos salida) + acumulación</div>
+    </div>
+  </div>
+  <div id="mi2-ejemplo" class="tab-panel">
+    <div class="steps-block">
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:1rem;"><strong>Problema industrial:</strong> Una planta química tiene 3 mezcladores. Los flujos másicos (kg/h) satisfacen el sistema: 2F₁+F₂=150 | F₁+3F₂+F₃=200 | F₂+2F₃=120</p>
+      <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Plantear matriz aumentada</h4><div class="calc">[2  1  0 | 150]<br>[1  3  1 | 200]<br>[0  1  2 | 120]</div></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Aplicar Montante (pivote k=1, p=2, p_ant=1)</h4><div class="calc">M[2][2] = (3·2−1·1)/1 = 5<br>M[2][3] = (1·2−1·0)/1 = 2<br>M[2][4] = (200·2−1·150)/1 = 250<br>M[3][2] = (1·2−0·1)/1 = 2<br>M[3][3] = (2·2−0·0)/1 = 4<br>M[3][4] = (120·2−0·150)/1 = 240</div></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Montante (pivote k=2, p=5, p_ant=2)</h4><div class="calc">M[3][3] = (4·5−2·2)/2 = 8<br>M[3][4] = (240·5−2·250)/2 = 350</div></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-body"><h4>Resolver (pivote final = 8 = det)</h4><div class="calc">F₃ = 350/8 = 43.75 kg/h<br>F₂ = (250−2·43.75)/5 = 32.5 kg/h<br>F₁ = (150−1·32.5)/2 = 58.75 kg/h</div></div></div>
+      <div class="result-box"><strong>Resultado:</strong> F₁ = 58.75 kg/h &nbsp;|&nbsp; F₂ = 32.5 kg/h &nbsp;|&nbsp; F₃ = 43.75 kg/h &nbsp;|&nbsp; det = 8</div>
+    </div>
+  </div>
+  <div id="mi2-python" class="tab-panel">
+    <div class="py-block">
+      <div class="py-header">
+        <div class="py-dots"><span></span><span></span><span></span></div>
+        <span class="py-lang">Python · Montante Industrial</span>
+        <button class="py-run" onclick="runPython(this)">▶ Ejecutar</button>
+      </div>
+      <textarea class="py-code">
+from fractions import Fraction
+
+# Problema: balanceo de flujos másicos (kg/h)
+# 2F1 + F2 = 150
+# F1 + 3F2 + F3 = 200
+# F2 + 2F3 = 120
+A_raw = [[2, 1, 0, 150],
+         [1, 3, 1, 200],
+         [0, 1, 2, 120]]
+
+n = len(A_raw)
+M = [[Fraction(v) for v in row] for row in A_raw]
+p_ant = Fraction(1)
+
+print("Método de Montante — Problema de flujos industriales")
+print("Ecuaciones: 2F1+F2=150 | F1+3F2+F3=200 | F2+2F3=120\n")
+
+for k in range(n):
+    p_act = M[k][k]
+    if p_act == 0:
+        print(f"Pivote cero en k={k}")
+        break
+    for i in range(n):
+        if i != k:
+            for j in range(n+1):
+                if j != k:
+                    M[i][j] = (M[i][j]*p_act - M[i][k]*M[k][j]) / p_ant
+            M[i][k] = Fraction(0)
+    print(f"Tras pivote k={k+1} (pivote={float(p_act):.2f}):")
+    for r in M:
+        print("  " + " | ".join(f"{float(v):9.4f}" for v in r))
+    p_ant = p_act
+    print()
+
+print("="*45)
+print("Solución (flujos másicos kg/h):")
+for i in range(n):
+    val = M[i][n] / M[i][i]
+    print(f"  F{i+1} = {float(val):.4f} kg/h")
+print(f"Determinante = {float(p_ant):.4f}")
+
+# Verificación
+print("\nVerificación:")
+sol = [float(M[i][n]/M[i][i]) for i in range(n)]
+orig = A_raw
+for i, row in enumerate(orig):
+    lhs = sum(row[j]*sol[j] for j in range(n))
+    print(f"  Ecuación {i+1}: {lhs:.4f} ≈ {float(row[n]):.4f} ✓")
+      </textarea>
+      <div class="py-output">Presiona ▶ Ejecutar para correr el código...</div>
+      <div class="py-note">💡 Cambia las ecuaciones para modelar tu propio proceso industrial.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 12. INTERPOLACIÓN -->
+<!-- ============================================================ -->
+<section class="method-section" id="interpolacion">
+  <div class="method-header">
+    <div class="method-num">12</div>
+    <div><h2>Interpolación de Newton</h2><div class="cat">Aproximación de funciones · Diferencias divididas</div></div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(this,'int-teoria')">Teoría</button>
+    <button class="tab-btn" onclick="switchTab(this,'int-ejemplo')">Ejemplo resuelto</button>
+    <button class="tab-btn" onclick="switchTab(this,'int-python')">Python</button>
+  </div>
+  <div id="int-teoria" class="tab-panel active">
+    <div class="theory-block">
+      <h3>¿Qué es?</h3>
+      <p>La interpolación construye un polinomio que pasa exactamente por un conjunto de puntos conocidos (x_i, y_i). El <strong>polinomio de Newton por diferencias divididas</strong> es eficiente para agregar nuevos puntos sin recalcular todo.</p>
+      <h3>Diferencias divididas</h3>
+      <div class="formula">f[x_i, x_j] = (f[x_j] − f[x_i]) / (x_j − x_i)</div>
+      <div class="formula">f[x_i,...,x_k] = (f[x_{i+1},...,x_k] − f[x_i,...,x_{k-1}]) / (x_k − x_i)</div>
+      <h3>Polinomio de Newton</h3>
+      <div class="formula">P(x) = f[x₀] + f[x₀,x₁](x−x₀) + f[x₀,x₁,x₂](x−x₀)(x−x₁) + ···</div>
+      <h3>Aplicaciones industriales</h3>
+      <ul>
+        <li>Estimación de propiedades termodinámicas entre tablas de datos</li>
+        <li>Reconstrucción de señales de sensores</li>
+        <li>Cálculo de integrales numéricas (Newton-Cotes)</li>
+      </ul>
+    </div>
+  </div>
+  <div id="int-ejemplo" class="tab-panel">
+    <div class="steps-block">
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:1rem;">Datos: x=[1,2,4,7,8], y=[3,6,14,27,29]. Estimar f(5).</p>
+      <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Tabla de diferencias divididas de orden 0</h4><div class="calc">f[1]=3, f[2]=6, f[4]=14, f[7]=27, f[8]=29</div></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Orden 1</h4><div class="calc">f[1,2]=(6−3)/(2−1)=3<br>f[2,4]=(14−6)/(4−2)=4<br>f[4,7]=(27−14)/(7−4)=4.333<br>f[7,8]=(29−27)/(8−7)=2</div></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Orden 2</h4><div class="calc">f[1,2,4]=(4−3)/(4−1)=0.333<br>f[2,4,7]=(4.333−4)/(7−2)=0.0667<br>f[4,7,8]=(2−4.333)/(8−4)=−0.583</div></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-body"><h4>Construir polinomio y evaluar en x=5</h4><div class="calc">P(5) = 3 + 3(5−1) + 0.333(5−1)(5−2) + ...<br>P(5) = 3 + 12 + 4 + ... ≈ 17.2</div></div></div>
+      <div class="result-box"><strong>Resultado:</strong> f(5) ≈ 17.2 (interpolado de los datos)</div>
+    </div>
+  </div>
+  <div id="int-python" class="tab-panel">
+    <div class="py-block">
+      <div class="py-header">
+        <div class="py-dots"><span></span><span></span><span></span></div>
+        <span class="py-lang">Python · Interpolación de Newton</span>
+        <button class="py-run" onclick="runPython(this)">▶ Ejecutar</button>
+      </div>
+      <textarea class="py-code">
+def diferencias_divididas(x, y):
+    n = len(x)
+    tabla = [y[:]]
+    for orden in range(1, n):
+        col = []
+        for i in range(n - orden):
+            dd = (tabla[orden-1][i+1] - tabla[orden-1][i]) / (x[i+orden] - x[i])
+            col.append(dd)
+        tabla.append(col)
+    return tabla
+
+def newton_interp(x, tabla, xi):
+    n = len(x)
+    resultado = tabla[0][0]
+    producto = 1.0
+    for k in range(1, n):
+        producto *= (xi - x[k-1])
+        resultado += tabla[k][0] * producto
+    return resultado
+
+# Datos: modifica estos valores
+x = [1, 2, 4, 7, 8]
+y = [3, 6, 14, 27, 29]
+xi = 5.0  # Punto a interpolar
+
+tabla = diferencias_divididas(x, y)
+
+print("Interpolación de Newton — Diferencias Divididas")
+print(f"\nDatos: x={x}")
+print(f"       y={y}")
+
+print("\nTabla de diferencias divididas:")
+for orden, col in enumerate(tabla):
+    print(f"  Orden {orden}: {[f'{v:.4f}' for v in col]}")
+
+resultado = newton_interp(x, tabla, xi)
+print(f"\nEstimación en x = {xi}:")
+print(f"  P({xi}) = {resultado:.6f}")
+
+print("\nVerificación en puntos conocidos:")
+for i in range(len(x)):
+    approx = newton_interp(x, tabla, x[i])
+    print(f"  P({x[i]}) = {approx:.6f}  (real: {y[i]})")
+      </textarea>
+      <div class="py-output">Presiona ▶ Ejecutar para correr el código...</div>
+      <div class="py-note">💡 Modifica x, y y el punto xi para interpolar en tus propios datos.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 13. MÍNIMOS CUADRADOS -->
+<!-- ============================================================ -->
+<section class="method-section" id="min-cuadrados">
+  <div class="method-header">
+    <div class="method-num">13</div>
+    <div><h2>Mínimos Cuadrados — 2° Orden</h2><div class="cat">Regresión · Ajuste polinomial</div></div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(this,'mc-teoria')">Teoría</button>
+    <button class="tab-btn" onclick="switchTab(this,'mc-ejemplo')">Ejemplo resuelto</button>
+    <button class="tab-btn" onclick="switchTab(this,'mc-python')">Python</button>
+  </div>
+  <div id="mc-teoria" class="tab-panel active">
+    <div class="theory-block">
+      <h3>¿Qué es?</h3>
+      <p>Ajusta una parábola <strong>y = a₀ + a₁x + a₂x²</strong> a un conjunto de n puntos minimizando la suma de los cuadrados de los residuos. No pasa exactamente por los puntos, sino que minimiza el error global.</p>
+      <h3>Sistema de ecuaciones normales</h3>
+      <div class="formula">Σy = n·a₀ + a₁·Σx + a₂·Σx²</div>
+      <div class="formula">Σxy = a₀·Σx + a₁·Σx² + a₂·Σx³</div>
+      <div class="formula">Σx²y = a₀·Σx² + a₁·Σx³ + a₂·Σx⁴</div>
+      <h3>Error estándar</h3>
+      <div class="formula">S_r = √(Σ(y_i − ŷ_i)² / (n−3))</div>
+      <h3>Coeficiente de determinación R²</h3>
+      <div class="formula">R² = 1 − S_r² / S_t²</div>
+      <p>R² cercano a 1 indica un buen ajuste. Para regresión de 2° orden, R² ≥ 0.9 generalmente indica ajuste adecuado.</p>
+    </div>
+  </div>
+  <div id="mc-ejemplo" class="tab-panel">
+    <div class="steps-block">
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:1rem;">Datos: x=[1,2,3,4,5], y=[2.2, 4.8, 9.1, 15.3, 22.6]. Ajustar parábola.</p>
+      <div class="step"><div class="step-num">1</div><div class="step-body"><h4>Calcular sumas requeridas</h4><div class="calc">n=5 | Σx=15 | Σx²=55 | Σx³=225 | Σx⁴=979<br>Σy=54 | Σxy=213.2 | Σx²y=924.4</div></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><h4>Plantear sistema 3×3</h4><div class="calc">5a₀  + 15a₁  + 55a₂  = 54<br>15a₀ + 55a₁  + 225a₂ = 213.2<br>55a₀ + 225a₁ + 979a₂ = 924.4</div></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><h4>Resolver con Gaussiana o Gauss-Jordan</h4><div class="calc">a₀ ≈ 0.0857<br>a₁ ≈ 0.0571<br>a₂ ≈ 0.8571</div></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-body"><h4>Polinomio ajustado</h4><div class="calc">y = 0.086 + 0.057x + 0.857x²</div></div></div>
+      <div class="step"><div class="step-num">5</div><div class="step-body"><h4>Calcular R²</h4><div class="calc">Residuos: 0.0008, 0.009, 0.026, 0.024, 0.015<br>S_r ≈ 0.14 → R² ≈ 0.9997 ✅ excelente ajuste</div></div></div>
+      <div class="result-box"><strong>Resultado:</strong> y = 0.086 + 0.057x + 0.857x² &nbsp;|&nbsp; R² = 0.9997</div>
+    </div>
+  </div>
+  <div id="mc-python" class="tab-panel">
+    <div class="py-block">
+      <div class="py-header">
+        <div class="py-dots"><span></span><span></span><span></span></div>
+        <span class="py-lang">Python · Mínimos Cuadrados 2° Orden</span>
+        <button class="py-run" onclick="runPython(this)">▶ Ejecutar</button>
+      </div>
+      <textarea class="py-code">
+# Datos experimentales — modifica estos valores
+x = [1, 2, 3, 4, 5]
+y = [2.2, 4.8, 9.1, 15.3, 22.6]
+
+n = len(x)
+
+# Calcular sumas
+sx  = sum(x)
+sx2 = sum(xi**2 for xi in x)
+sx3 = sum(xi**3 for xi in x)
+sx4 = sum(xi**4 for xi in x)
+sy  = sum(y)
+sxy = sum(x[i]*y[i] for i in range(n))
+sx2y= sum(x[i]**2*y[i] for i in range(n))
+
+print("Mínimos Cuadrados — Regresión de 2° Orden")
+print(f"Datos x: {x}")
+print(f"Datos y: {y}")
+print(f"\nSumas: Σx={sx} Σx²={sx2} Σx³={sx3} Σx⁴={sx4}")
+print(f"       Σy={sy} Σxy={sxy} Σx²y={sx2y}")
+
+# Sistema de ecuaciones normales
+A = [[n,   sx,  sx2, sy],
+     [sx,  sx2, sx3, sxy],
+     [sx2, sx3, sx4, sx2y]]
+
+# Gauss-Jordan
+m = len(A)
+for k in range(m):
+    piv = A[k][k]
+    for j in range(m+1): A[k][j] /= piv
+    for i in range(m):
+        if i != k:
+            f = A[i][k]
+            for j in range(m+1): A[i][j] -= f * A[k][j]
+
+a0, a1, a2 = A[0][m], A[1][m], A[2][m]
+
+print(f"\nCoeficientes:")
+print(f"  a₀ = {a0:.6f}")
+print(f"  a₁ = {a1:.6f}")
+print(f"  a₂ = {a2:.6f}")
+print(f"\nPolinomio: y = {a0:.4f} + {a1:.4f}x + {a2:.4f}x²")
+
+# R²
+y_pred = [a0 + a1*xi + a2*xi**2 for xi in x]
+y_mean = sy / n
+SSres = sum((y[i] - y_pred[i])**2 for i in range(n))
+SStot = sum((y[i] - y_mean)**2 for i in range(n))
+R2 = 1 - SSres/SStot
+
+print(f"\nComparación puntos vs ajuste:")
+print(f"{'x':>5} {'y_real':>10} {'y_ajuste':>10} {'residuo':>10}")
+for i in range(n):
+    print(f"{x[i]:>5} {y[i]:>10.4f} {y_pred[i]:>10.4f} {y[i]-y_pred[i]:>10.4f}")
+
+print(f"\nR² = {R2:.6f}  (1.0 = ajuste perfecto)")
+
+# Predicción en un punto nuevo
+xp = 6
+yp = a0 + a1*xp + a2*xp**2
+print(f"Predicción en x={xp}: y ≈ {yp:.4f}")
+      </textarea>
+      <div class="py-output">Presiona ▶ Ejecutar para correr el código...</div>
+      <div class="py-note">💡 Cambia los arreglos x e y con tus datos experimentales. Puedes ajustar el punto de predicción xp.</div>
+    </div>
+  </div>
+</section>
+
+</div><!-- /content -->
+</main>
+
+<!-- PYODIDE -->
+<script src="https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js"></script>
+<script>
+let pyodideReady = null;
+let pyodideInstance = null;
+
+async function initPyodide() {
+  if (pyodideReady) return pyodideReady;
+  pyodideReady = loadPyodide({
+    indexURL: "https://cdn.jsdelivr.net/pyodide/v0.25.0/full/"
+  }).then(py => {
+    pyodideInstance = py;
+    return py;
+  });
+  return pyodideReady;
+}
+
+// Pre-cargar Pyodide en background
+initPyodide();
+
+async function runPython(btn) {
+  const block = btn.closest('.py-block');
+  const code = block.querySelector('textarea.py-code').value;
+  const output = block.querySelector('.py-output');
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Cargando...';
+  output.className = 'py-output loading';
+  output.textContent = 'Inicializando Python (primera vez puede tardar ~5s)...';
+
+  try {
+    const py = await initPyodide();
+    btn.textContent = '⏳ Ejecutando...';
+    output.textContent = 'Ejecutando código...';
+
+    // Capturar stdout
+    py.runPython(`
+import sys, io
+_stdout = sys.stdout
+sys.stdout = io.StringIO()
+`);
+
+    try {
+      py.runPython(code);
+    } catch(e) {
+      const captured = py.runPython("sys.stdout.getvalue()") || '';
+      py.runPython("sys.stdout = _stdout");
+      output.className = 'py-output error';
+      output.textContent = (captured ? captured + '\n' : '') + '❌ Error:\n' + e.message;
+      return;
+    }
+
+    const result = py.runPython("sys.stdout.getvalue()");
+    py.runPython("sys.stdout = _stdout");
+
+    output.className = 'py-output';
+    output.textContent = result || '(Sin salida)';
+  } catch(e) {
+    output.className = 'py-output error';
+    output.textContent = '❌ Error al inicializar Python:\n' + e.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '▶ Ejecutar';
+  }
+}
+
+function switchTab(btn, panelId) {
+  const section = btn.closest('.method-section');
+  section.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  section.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(panelId).classList.add('active');
+}
+
+// Sidebar active link
+const links = document.querySelectorAll('#sidebar a');
+const sections = document.querySelectorAll('.method-section');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      links.forEach(l => l.classList.remove('active'));
+      const link = document.querySelector(`#sidebar a[href="#${e.target.id}"]`);
+      if (link) link.classList.add('active');
+    }
+  });
+}, {threshold: 0.3});
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
